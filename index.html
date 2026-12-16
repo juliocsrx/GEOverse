@@ -109,14 +109,15 @@
       .brand {
         display: block;
         flex: 0 0 auto;
-        width: 154px;
+        width: 156px;
       }
 
       .brand img {
         display: block;
         width: 100%;
-        height: auto;
-        border-radius: 4px;
+        height: 78px;
+        object-fit: cover;
+        object-position: center;
       }
 
       .nav-links {
@@ -499,6 +500,14 @@
         gap: 20px;
       }
 
+      .footer-inner .brand {
+        width: 124px;
+      }
+
+      .footer-inner .brand img {
+        height: 62px;
+      }
+
       .footer-copy,
       .footer-links {
         color: #9cadb1;
@@ -556,6 +565,10 @@
 
         .brand {
           width: 132px;
+        }
+
+        .brand img {
+          height: 66px;
         }
 
         .menu-toggle {
@@ -675,7 +688,7 @@
         <header class="site-header">
           <div class="shell header-inner">
             <a class="brand" href="#inicio" aria-label="GEOverse, início">
-              <img src="assets/geoverse-logo.jpg" alt="GEOverse">
+              <img src="assets/geoverse-logo.png" alt="GEOverse">
             </a>
             <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-nav">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
@@ -783,7 +796,7 @@
       <footer class="site-footer">
         <div class="shell footer-inner">
           <a class="brand" href="#inicio" aria-label="GEOverse, início">
-            <img src="assets/geoverse-logo.jpg" alt="GEOverse">
+            <img src="assets/geoverse-logo.png" alt="GEOverse">
           </a>
           <p class="footer-copy">© <span id="current-year">2026</span> GEOverse</p>
           <nav class="footer-links" aria-label="Navegação do rodapé">
