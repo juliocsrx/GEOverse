@@ -15,8 +15,6 @@
         --ink: #f7faf9;
         --muted: #b7c5c8;
         --mint: #23bb83;
-        --copper: #db8058;
-        --water: #52bfd4;
         --blue: #102333;
         --violet: #172936;
         --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -225,15 +223,12 @@
       }
 
       .hero-grid {
-        display: grid;
-        grid-template-columns: 0.91fr 1.09fr;
-        align-items: center;
-        gap: clamp(36px, 7vw, 82px);
-        margin-top: 44px;
+        max-width: 860px;
+        margin: 44px auto 0;
       }
 
       .benefits {
-        margin: 0;
+        margin: 0 auto;
         padding: 0;
         list-style: none;
       }
@@ -271,155 +266,6 @@
       .benefits strong {
         color: var(--mint);
         font-weight: 650;
-      }
-
-      .map-card {
-        position: relative;
-        min-width: 0;
-        overflow: hidden;
-        border: 1px solid rgba(204, 230, 224, 0.19);
-        border-radius: 12px;
-        background: linear-gradient(140deg, rgba(216, 238, 230, 0.13), rgba(189, 221, 214, 0.055));
-        box-shadow: 0 24px 70px rgba(3, 10, 17, 0.35);
-        backdrop-filter: blur(12px);
-      }
-
-      .map-card::before {
-        position: absolute;
-        inset: 0;
-        background-image:
-          linear-gradient(rgba(199, 222, 216, 0.045) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(199, 222, 216, 0.045) 1px, transparent 1px);
-        background-size: 32px 32px;
-        content: "";
-        mask-image: radial-gradient(ellipse, #000 20%, transparent 85%);
-        pointer-events: none;
-      }
-
-      .map-card-head {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 16px 18px 0;
-        color: rgba(240, 247, 244, 0.91);
-        font-size: 11px;
-      }
-
-      .map-caption {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        letter-spacing: 0.045em;
-      }
-
-      .live-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--mint);
-        box-shadow: 0 0 12px rgba(35, 187, 131, 0.7);
-      }
-
-      .map-card-head span:last-child {
-        color: rgba(213, 230, 224, 0.67);
-      }
-
-      .map-visual {
-        position: relative;
-        min-height: 285px;
-        padding: 8px 13px 15px;
-      }
-
-      .world-map {
-        position: absolute;
-        inset: 6px 6px 0;
-        width: calc(100% - 12px);
-        height: calc(100% - 6px);
-      }
-
-      .world-grid {
-        fill: none;
-        stroke: var(--water);
-        stroke-opacity: 0.31;
-        stroke-width: 0.8;
-      }
-
-      .continent {
-        fill: rgba(48, 91, 101, 0.65);
-        stroke: rgba(196, 223, 215, 0.43);
-        stroke-width: 1.1;
-      }
-
-      .continent-accent {
-        fill: rgba(35, 187, 131, 0.92);
-        stroke: rgba(200, 255, 231, 0.78);
-        stroke-width: 1.2;
-      }
-
-      .map-marker {
-        fill: #fff;
-        stroke: var(--copper);
-        stroke-width: 3;
-      }
-
-      .map-data {
-        position: absolute;
-        right: 16px;
-        bottom: 17px;
-        width: min(190px, 45%);
-        padding: 12px;
-        border: 1px solid rgba(236, 240, 255, 0.16);
-        border-radius: 8px;
-        background: rgba(10, 28, 38, 0.82);
-        backdrop-filter: blur(12px);
-      }
-
-      .map-data-label {
-        display: block;
-        margin-bottom: 10px;
-        color: rgba(240, 243, 255, 0.73);
-        font-size: 9px;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-
-      .map-data strong {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 14px;
-        font-weight: 600;
-      }
-
-      .map-line {
-        height: 6px;
-        margin-top: 6px;
-        overflow: hidden;
-        border-radius: 10px;
-        background: rgba(248, 249, 255, 0.22);
-      }
-
-      .map-line span {
-        display: block;
-        height: 100%;
-        border-radius: inherit;
-        background: var(--mint);
-      }
-
-      .map-line:nth-of-type(3) span {
-        width: 82%;
-      }
-
-      .map-line:nth-of-type(4) span {
-        width: 64%;
-        opacity: 0.78;
-      }
-
-      .map-line:nth-of-type(5) span {
-        width: 48%;
-        opacity: 0.58;
       }
 
       .hero-actions {
@@ -533,19 +379,11 @@
         }
 
         .hero-grid {
-          grid-template-columns: 1fr;
-          gap: 30px;
           margin-top: 36px;
         }
 
         .benefits {
           max-width: 640px;
-          margin-inline: auto;
-        }
-
-        .map-card {
-          width: min(100%, 650px);
-          justify-self: center;
         }
 
         .about-inner {
@@ -617,27 +455,12 @@
         }
 
         .hero-grid {
-          gap: 24px;
           margin-top: 29px;
         }
 
         .benefits li {
           padding: 13px 0;
           font-size: 13px;
-        }
-
-        .map-card-head {
-          padding: 14px 14px 0;
-        }
-
-        .map-visual {
-          min-height: 245px;
-        }
-
-        .map-data {
-          right: 10px;
-          bottom: 10px;
-          padding: 9px;
         }
 
         .hero-actions {
@@ -738,33 +561,6 @@
                 <span><strong>Aprendizagem também no digital</strong>, com diferentes possibilidades de exploração.</span>
               </li>
             </ul>
-
-            <div class="map-card" role="img" aria-label="Ilustração de mapa geográfico com destaque para o Brasil">
-              <div class="map-card-head">
-                <span class="map-caption"><span class="live-dot"></span> EXPLORAÇÃO GEOGRÁFICA</span>
-                <span>Planeta Terra</span>
-              </div>
-              <div class="map-visual">
-                <svg class="world-map" viewBox="0 0 700 340" fill="none" aria-hidden="true">
-                  <g class="world-grid">
-                    <ellipse cx="350" cy="166" rx="310" ry="137" />
-                    <ellipse cx="350" cy="166" rx="225" ry="137" />
-                    <ellipse cx="350" cy="166" rx="115" ry="137" />
-                    <path d="M40 166h620M350 29v274M80 99c165 44 375 44 540 0M80 233c165-44 375-44 540 0" />
-                  </g>
-                  <path class="continent" d="m93 91 19-17 26-8 12-15 28-3 15 10 24-2 17 12 28 5 15 15-10 15-24 3-9 13-27 4-9 15-21-3-13 12-16-8-4-16-18-9-13-16-23-2-7-15Zm114 86 23 1 14 14 19 3 12 13-6 14-15 4-7 19-16 7-7 24-11 20-10-10-3-21-10-17-7-23 8-20 1-21 15-14 11 2 8-15Zm75-109 22-10 21 5 6 13-11 9-21-3-17-7Zm107 12 17-11 22 3 13 13 21 1 14 14 25 4 12 16 22 7 11 17-10 13-21 2-7 13-22 2-7 15-17 4-11 15-15-6-4-16-16-6-9-18-17-8-11-18 5-15-12-13 8-13-14-13Zm29 113 20-7 18 8 10 14-5 17-13 12-6 20-12 15-11-7-4-18-13-12-4-19 8-13-5-10 17 0Zm97-134 18-3 12 10-6 12-17 3-12-9 5-13Z" />
-                  <path class="continent-accent" d="m394 179 16-8 17 5 10 13-4 17-11 13-4 18-12 19-10-6-4-18-11-13-4-17 7-13-4-10 14 0Z" />
-                  <circle cx="407" cy="198" r="5" class="map-marker" />
-                </svg>
-                <div class="map-data" aria-hidden="true">
-                  <span class="map-data-label">Espaço em foco</span>
-                  <strong>Brasil</strong>
-                  <div class="map-line"><span></span></div>
-                  <div class="map-line"><span></span></div>
-                  <div class="map-line"><span></span></div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div class="hero-actions">
@@ -799,6 +595,7 @@
             <img src="assets/geoverse-logo.png" alt="GEOverse">
           </a>
           <p class="footer-copy">© <span id="current-year">2026</span> GEOverse</p>
+          <p class="footer-copy">Dev: Julio Cesar Gonçalves</p>
           <nav class="footer-links" aria-label="Navegação do rodapé">
             <a href="#inicio">Início</a>
             <a href="#sobre">Sobre</a>
@@ -826,6 +623,7 @@
       });
 
       document.querySelector("#current-year").textContent = new Date().getFullYear();
+
     </script>
   </body>
 </html>
