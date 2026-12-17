@@ -270,6 +270,46 @@
         outline-offset: -3px;
       }
 
+      .unit-panel {
+        margin-top: 17px;
+      }
+
+      .unit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .unit-card {
+        min-height: 116px;
+        padding: 14px;
+        border: 1px solid rgba(204, 230, 224, 0.14);
+        border-radius: 7px;
+        background: rgba(8, 20, 29, 0.34);
+      }
+
+      .unit-number {
+        margin: 0 0 7px;
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+
+      .unit-card h3 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.4;
+      }
+
+      .unit-card p:last-child {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.55;
+      }
+
       .selection-status {
         min-height: 24px;
         margin: 18px 0 0;
@@ -351,6 +391,10 @@
           padding: 0 16px 16px;
         }
 
+        .unit-grid {
+          grid-template-columns: 1fr;
+        }
+
         .footer-inner {
           align-items: flex-start;
           flex-direction: column;
@@ -418,11 +462,68 @@
             <div class="grade-panel" id="grade-panel" hidden>
               <p class="grade-prompt">Selecione o ano</p>
               <div class="grade-grid" aria-label="Anos do Ensino Fundamental">
-                <button class="grade-button" type="button" aria-pressed="false">6º Ano</button>
+                <button
+                  class="grade-button"
+                  id="sixth-grade-toggle"
+                  type="button"
+                  aria-pressed="false"
+                  aria-expanded="false"
+                  aria-controls="sixth-grade-units"
+                >6º Ano</button>
                 <button class="grade-button" type="button" aria-pressed="false">7º Ano</button>
                 <button class="grade-button" type="button" aria-pressed="false">8º Ano</button>
                 <button class="grade-button" type="button" aria-pressed="false">9º Ano</button>
               </div>
+              <section
+                class="unit-panel"
+                id="sixth-grade-units"
+                aria-labelledby="sixth-grade-heading"
+                hidden
+              >
+                <h2 class="grade-prompt" id="sixth-grade-heading">Unidades do 6º Ano</h2>
+                <div class="unit-grid">
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 01</p>
+                    <h3>Introdução à Geografia</h3>
+                    <p>Espaço geográfico, paisagem, lugar e território</p>
+                  </article>
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 02</p>
+                    <h3>Orientação e cartografia</h3>
+                    <p>Localização, mapas, escalas e coordenadas</p>
+                  </article>
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 03</p>
+                    <h3>Planeta Terra</h3>
+                    <p>Origem, estrutura e dinâmica terrestre</p>
+                  </article>
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 04</p>
+                    <h3>Relevo e solo</h3>
+                    <p>Formas de relevo e processos geomorfológicos</p>
+                  </article>
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 05</p>
+                    <h3>Hidrosfera</h3>
+                    <p>Águas continentais, oceanos e ciclo hidrológico</p>
+                  </article>
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 06</p>
+                    <h3>Atmosfera e clima</h3>
+                    <p>Tempo atmosférico, clima e dinâmica atmosférica</p>
+                  </article>
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 07</p>
+                    <h3>Biomas e vegetação</h3>
+                    <p>Ecossistemas e paisagens naturais</p>
+                  </article>
+                  <article class="unit-card">
+                    <p class="unit-number">UNIDADE 08</p>
+                    <h3>Sociedade e natureza</h3>
+                    <p>Transformações ambientais e impactos humanos</p>
+                  </article>
+                </div>
+              </section>
             </div>
           </section>
 
@@ -458,6 +559,8 @@
       const elementaryToggle = document.querySelector("#elementary-toggle");
       const highschoolToggle = document.querySelector("#highschool-toggle");
       const gradePanel = document.querySelector("#grade-panel");
+      const sixthGradeToggle = document.querySelector("#sixth-grade-toggle");
+      const sixthGradeUnits = document.querySelector("#sixth-grade-units");
       const selectionStatus = document.querySelector("#selection-status");
       const gradeButtons = [...document.querySelectorAll(".grade-button")];
 
@@ -482,7 +585,12 @@
           gradeButtons.forEach((gradeButton) => {
             gradeButton.setAttribute("aria-pressed", String(gradeButton === button));
           });
-          selectionStatus.textContent = `${button.textContent} selecionado.`;
+          const isSixthGrade = button === sixthGradeToggle;
+          sixthGradeToggle.setAttribute("aria-expanded", String(isSixthGrade));
+          sixthGradeUnits.hidden = !isSixthGrade;
+          selectionStatus.textContent = isSixthGrade
+            ? "6º Ano selecionado. Confira as unidades disponíveis."
+            : `${button.textContent} selecionado.`;
         });
       });
 
