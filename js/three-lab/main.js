@@ -1,12 +1,17 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { createTerrainModel } from "./terrain-model.js";
+import { modelCatalog } from "./model-catalog.js";
 
 const viewer = document.querySelector("#viewer");
 const status = document.querySelector("#viewer-status");
 const modelName = document.querySelector("#model-name");
-const wireframeButton = document.querySelector("#toggle-wireframe");
+const modelCount = document.querySelector("#model-count");
+const modelList = document.querySelector("#model-list");
+const emptyState = document.querySelector("#empty-state");
+const emptyStateTitle = emptyState.querySelector("strong");
+const emptyStateMessage = emptyState.querySelector("span");
+const viewerHint = document.querySelector("#viewer-hint");
 const resetButton = document.querySelector("#reset-camera");
 
 const scene = new THREE.Scene();
@@ -72,10 +77,10 @@ scene.add(ground);
 const modelContainer = new THREE.Group();
 scene.add(modelContainer);
 
-let activeModel = createTerrainModel();
-let wireframeEnabled = false;
-modelContainer.add(activeModel);
-status.textContent = "Carregando o modelo do Ciclo da Água…";
+let activeModel = null;
+let activeCatalogButton = null;
+let loadSequence = 0;
+status.textContent = "Nenhum modelo disponível ainda.";
 
 function resizeRenderer() {
   const { width, height } = viewer.getBoundingClientRect();
@@ -103,17 +108,6 @@ function disposeModel(object) {
   textures.forEach((texture) => texture.dispose());
 }
 
-function setModelWireframe(enabled) {
-  activeModel.traverse((child) => {
-    if (!child.isMesh || !child.material) return;
-    const materials = Array.isArray(child.material) ? child.material : [child.material];
-    materials.forEach((material) => {
-      material.wireframe = enabled;
-      material.needsUpdate = true;
-    });
-  });
-}
-
 function normalizeModel(object) {
   const bounds = new THREE.Box3().setFromObject(object);
   const size = bounds.getSize(new THREE.Vector3());
@@ -129,56 +123,122 @@ function normalizeModel(object) {
   return wrapper;
 }
 
-function replaceModel(nextModel, name) {
-  modelContainer.remove(activeModel);
-  disposeModel(activeModel);
-
+function replaceModel(nextModel, entry, catalogButton) {
+  if (activeModel) {
+    modelContainer.remove(activeModel);
+    disposeModel(activeModel);
+  }
   activeModel = nextModel;
   modelContainer.add(activeModel);
-  wireframeEnabled = false;
-  wireframeButton.setAttribute("aria-pressed", "false");
-  wireframeButton.textContent = "Mostrar malha";
-  modelName.textContent = name;
+  modelName.textContent = entry.title;
+  emptyState.hidden = true;
+  viewerHint.hidden = false;
+  resetButton.disabled = false;
+  if (activeCatalogButton) activeCatalogButton.setAttribute("aria-pressed", "false");
+  activeCatalogButton = catalogButton;
+  activeCatalogButton.setAttribute("aria-pressed", "true");
   controls.reset();
 }
 
 const gltfLoader = new GLTFLoader();
-const modelUrl = new URL("../../assets/models/water-cycle/water_cycle.glb", import.meta.url).href;
+const siteRoot = new URL("../../", import.meta.url);
 
-gltfLoader.load(
-  modelUrl,
-  (gltf) => {
-    try {
-      replaceModel(normalizeModel(gltf.scene), "Ciclo da Água");
-      status.textContent = "Ciclo da Água carregado. Arraste para girar e use o scroll para aproximar.";
-    } catch (error) {
-      console.error("Unable to prepare the water cycle model:", error);
-      modelName.textContent = "Terreno topográfico demonstrativo";
-      status.textContent = "Não foi possível preparar o modelo do Ciclo da Água. O terreno demonstrativo continua disponível.";
-    }
-  },
-  (progress) => {
-    if (progress.lengthComputable) {
-      const percent = Math.round((progress.loaded / progress.total) * 100);
-      status.textContent = `Carregando o modelo do Ciclo da Água… ${percent}%`;
-    }
-  },
-  (error) => {
-    console.error("Unable to load the water cycle model:", error);
-    modelName.textContent = "Terreno topográfico demonstrativo";
-    status.textContent = "Não foi possível carregar o modelo do Ciclo da Água. O terreno demonstrativo continua disponível.";
-  },
-);
+function renderCatalog() {
+  modelCount.textContent = `${modelCatalog.length} ${modelCatalog.length === 1 ? "modelo" : "modelos"}`;
+  modelList.replaceChildren();
 
-wireframeButton.addEventListener("click", () => {
-  wireframeEnabled = !wireframeEnabled;
-  setModelWireframe(wireframeEnabled);
-  wireframeButton.setAttribute("aria-pressed", String(wireframeEnabled));
-  wireframeButton.textContent = wireframeEnabled ? "Ocultar malha" : "Mostrar malha";
-  status.textContent = wireframeEnabled ? "Visualização em malha ativada." : "Visualização em malha desativada.";
-});
+  if (modelCatalog.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "catalog-empty";
+    emptyMessage.textContent = "Novos modelos publicados aparecerão aqui.";
+    modelList.append(emptyMessage);
+    emptyStateTitle.textContent = "Nenhum modelo disponível";
+    emptyStateMessage.textContent = "Os modelos publicados pela equipe GEOverse aparecerão aqui.";
+    return;
+  }
+
+  emptyStateTitle.textContent = "Escolha um modelo";
+  emptyStateMessage.textContent = "Selecione um item na biblioteca para começar a explorar.";
+  emptyState.hidden = false;
+  status.textContent = "Selecione um modelo na biblioteca para iniciar a visualização.";
+
+  modelCatalog.forEach((entry) => {
+    const button = document.createElement("button");
+    button.className = "model-option";
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+
+    const title = document.createElement("span");
+    title.className = "model-option-title";
+    title.textContent = entry.title;
+    button.append(title);
+
+    if (entry.category) {
+      const category = document.createElement("span");
+      category.className = "model-option-meta";
+      category.textContent = entry.category;
+      button.append(category);
+    }
+
+    if (entry.description) {
+      const description = document.createElement("span");
+      description.className = "model-option-description";
+      description.textContent = entry.description;
+      button.append(description);
+    }
+
+    button.addEventListener("click", () => loadCatalogModel(entry, button));
+    modelList.append(button);
+  });
+}
+
+function loadCatalogModel(entry, catalogButton) {
+  const requestId = ++loadSequence;
+  const modelUrl = new URL(entry.src, siteRoot).href;
+  status.textContent = `Carregando ${entry.title}…`;
+
+  gltfLoader.load(
+    modelUrl,
+    (gltf) => {
+      let nextModel;
+      try {
+        nextModel = normalizeModel(gltf.scene);
+      } catch (error) {
+        console.error(`Unable to prepare model "${entry.title}":`, error);
+        disposeModel(gltf.scene);
+        if (requestId === loadSequence) {
+          status.textContent = `Não foi possível preparar ${entry.title}.`;
+        }
+        return;
+      }
+
+      if (requestId !== loadSequence) {
+        disposeModel(nextModel);
+        return;
+      }
+
+      replaceModel(nextModel, entry, catalogButton);
+      status.textContent = `${entry.title} carregado. Arraste para girar e use o scroll para aproximar.`;
+    },
+    (progress) => {
+      if (requestId === loadSequence && progress.lengthComputable) {
+        const percent = Math.round((progress.loaded / progress.total) * 100);
+        status.textContent = `Carregando ${entry.title}… ${percent}%`;
+      }
+    },
+    (error) => {
+      console.error(`Unable to load model "${entry.title}":`, error);
+      if (requestId === loadSequence) {
+        status.textContent = `Não foi possível carregar ${entry.title}. Tente novamente mais tarde.`;
+      }
+    },
+  );
+}
+
+renderCatalog();
 
 resetButton.addEventListener("click", () => {
+  if (!activeModel) return;
   controls.reset();
   status.textContent = "Visualização reiniciada.";
 });
@@ -197,6 +257,6 @@ render();
 window.addEventListener("beforeunload", () => {
   window.cancelAnimationFrame(animationFrame);
   controls.dispose();
-  disposeModel(activeModel);
+  if (activeModel) disposeModel(activeModel);
   renderer.dispose();
 });

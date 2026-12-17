@@ -182,10 +182,64 @@
       }
 
       .model-name {
-        margin: 0 0 20px;
+        margin: 0 0 8px;
         font-size: 16px;
         font-weight: 620;
         line-height: 1.45;
+      }
+
+      .catalog-count {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .model-list {
+        display: grid;
+        max-height: 245px;
+        gap: 8px;
+        overflow-y: auto;
+      }
+
+      .model-option {
+        display: grid;
+        gap: 4px;
+        padding: 11px 12px;
+        border: 1px solid rgba(204, 230, 224, 0.14);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.035);
+        color: var(--ink);
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 160ms ease, background 160ms ease;
+      }
+
+      .model-option:hover,
+      .model-option[aria-pressed="true"] {
+        border-color: rgba(35, 187, 131, 0.63);
+        background: rgba(35, 187, 131, 0.12);
+      }
+
+      .model-option-title {
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .model-option-meta,
+      .model-option-description {
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.5;
+      }
+
+      .catalog-empty {
+        margin: 0;
+        padding: 12px;
+        border: 1px dashed rgba(204, 230, 224, 0.18);
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
       }
 
       .tool-button {
@@ -207,16 +261,14 @@
         transition: border-color 160ms ease, background 160ms ease;
       }
 
-      .tool-button:hover,
-      .tool-button[aria-pressed="true"] {
+      .tool-button:hover:not(:disabled) {
         border-color: rgba(35, 187, 131, 0.63);
         background: rgba(35, 187, 131, 0.12);
       }
 
-      .tool-button svg {
-        width: 16px;
-        height: 16px;
-        flex: 0 0 auto;
+      .tool-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
       }
 
       .tool-divider {
@@ -283,6 +335,35 @@
         height: 100%;
       }
 
+      .empty-state {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        left: 50%;
+        display: grid;
+        width: min(80%, 340px);
+        gap: 9px;
+        transform: translate(-50%, -50%);
+        color: var(--ink);
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .empty-state[hidden] {
+        display: none;
+      }
+
+      .empty-state strong {
+        font-size: 15px;
+        font-weight: 620;
+      }
+
+      .empty-state span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
       .viewer-badge,
       .viewer-hint {
         position: absolute;
@@ -322,6 +403,10 @@
         padding: 9px 12px;
         font-size: 11px;
         text-align: center;
+      }
+
+      .viewer-hint[hidden] {
+        display: none;
       }
 
       .viewer-status {
@@ -369,7 +454,9 @@
         }
 
         .tools-panel > .panel-label,
+        .catalog-count,
         .model-name,
+        .model-list,
         .tool-divider,
         .interaction-help,
         .model-note {
@@ -378,6 +465,7 @@
 
         .tool-button {
           margin-top: 0;
+          grid-column: 1 / -1;
         }
 
         .viewer-panel,
@@ -477,19 +565,20 @@
             <h1>3D <span>Lab</span></h1>
           </div>
           <p class="page-intro">
-            Explore o modelo do ciclo da água em 3D. Gire a visualização, aproxime
-            detalhes e interaja com a cena diretamente no navegador.
+            Selecione um modelo da biblioteca para explorar, girar e observar
+            detalhes em 3D diretamente no navegador.
           </p>
         </div>
 
         <div class="lab-layout">
           <aside class="tools-panel" aria-label="Ferramentas do visualizador">
-            <span class="panel-label">Modelo em exibição</span>
-            <p class="model-name" id="model-name">Ciclo da Água</p>
-            <button class="tool-button" id="toggle-wireframe" type="button" aria-pressed="false">
-              Mostrar malha
-            </button>
-            <button class="tool-button" id="reset-camera" type="button">
+            <span class="panel-label">Biblioteca de modelos</span>
+            <p class="model-name" id="model-name">Nenhum modelo selecionado</p>
+            <p class="catalog-count" id="model-count">0 modelos</p>
+            <div class="model-list" id="model-list" aria-label="Modelos disponíveis">
+              <p class="catalog-empty">Novos modelos publicados aparecerão aqui.</p>
+            </div>
+            <button class="tool-button" id="reset-camera" type="button" disabled>
               Reiniciar visualização
             </button>
             <hr class="tool-divider">
@@ -500,19 +589,23 @@
               Clique direito para mover
             </p>
             <p class="model-note">
-              Os modelos são disponibilizados pela equipe GEOverse. Visitantes podem visualizar e interagir com a cena.
+              Os modelos são cadastrados pela equipe GEOverse. Visitantes podem selecioná-los e interagir com a visualização.
             </p>
           </aside>
 
           <section aria-label="Visualizador de modelos 3D">
             <div class="viewer-panel">
-              <div id="viewer" role="img" aria-label="Visualização 3D interativa de um terreno topográfico">
+              <div id="viewer" role="region" aria-label="Visualização interativa dos modelos 3D">
                 <span class="viewer-badge"><span class="viewer-dot"></span> Three.js</span>
-                <span class="viewer-hint">Arraste para orbitar · Scroll para zoom</span>
+                <div class="empty-state" id="empty-state">
+                  <strong>Nenhum modelo disponível</strong>
+                  <span>Os modelos publicados pela equipe GEOverse aparecerão aqui.</span>
+                </div>
+                <span class="viewer-hint" id="viewer-hint" hidden>Arraste para orbitar · Scroll para zoom</span>
               </div>
             </div>
             <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">
-              Carregando visualizador 3D…
+              Nenhum modelo disponível ainda.
             </p>
           </section>
         </div>
