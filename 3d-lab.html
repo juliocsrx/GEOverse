@@ -213,24 +213,10 @@
         background: rgba(35, 187, 131, 0.12);
       }
 
-      .tool-button-primary {
-        border-color: transparent;
-        background: var(--green);
-        color: #08251d;
-      }
-
-      .tool-button-primary:hover {
-        background: #43d69f;
-      }
-
       .tool-button svg {
         width: 16px;
         height: 16px;
         flex: 0 0 auto;
-      }
-
-      .file-input {
-        display: none;
       }
 
       .tool-divider {
@@ -491,22 +477,15 @@
             <h1>3D <span>Lab</span></h1>
           </div>
           <p class="page-intro">
-            Visualize, gire e explore modelos tridimensionais. Este espaço começa com
-            um terreno demonstrativo e já aceita modelos no formato GLB.
+            Explore o modelo do ciclo da água em 3D. Gire a visualização, aproxime
+            detalhes e interaja com a cena diretamente no navegador.
           </p>
         </div>
 
         <div class="lab-layout">
           <aside class="tools-panel" aria-label="Ferramentas do visualizador">
             <span class="panel-label">Modelo em exibição</span>
-            <p class="model-name" id="model-name">Terreno topográfico demonstrativo</p>
-            <input class="file-input" id="model-file" type="file" accept=".glb,model/gltf-binary">
-            <button class="tool-button tool-button-primary" id="load-model" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
-              </svg>
-              Carregar modelo .glb
-            </button>
+            <p class="model-name" id="model-name">Ciclo da Água</p>
             <button class="tool-button" id="toggle-wireframe" type="button" aria-pressed="false">
               Mostrar malha
             </button>
@@ -521,7 +500,7 @@
               Clique direito para mover
             </p>
             <p class="model-note">
-              O modelo escolhido é aberto localmente no seu navegador; nenhum arquivo é enviado.
+              Os modelos são disponibilizados pela equipe GEOverse. Visitantes podem visualizar e interagir com a cena.
             </p>
           </aside>
 

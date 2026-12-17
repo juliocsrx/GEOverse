@@ -6,8 +6,6 @@ import { createTerrainModel } from "./terrain-model.js";
 const viewer = document.querySelector("#viewer");
 const status = document.querySelector("#viewer-status");
 const modelName = document.querySelector("#model-name");
-const loadButton = document.querySelector("#load-model");
-const modelFile = document.querySelector("#model-file");
 const wireframeButton = document.querySelector("#toggle-wireframe");
 const resetButton = document.querySelector("#reset-camera");
 
@@ -77,7 +75,7 @@ scene.add(modelContainer);
 let activeModel = createTerrainModel();
 let wireframeEnabled = false;
 modelContainer.add(activeModel);
-status.textContent = "Terreno demonstrativo carregado. Arraste para girar e use o scroll para aproximar.";
+status.textContent = "Carregando o modelo do Ciclo da Água…";
 
 function resizeRenderer() {
   const { width, height } = viewer.getBoundingClientRect();
@@ -145,37 +143,32 @@ function replaceModel(nextModel, name) {
 }
 
 const gltfLoader = new GLTFLoader();
+const modelUrl = new URL("../../assets/models/water-cycle/water_cycle.glb", import.meta.url).href;
 
-async function loadGlb(file) {
-  if (!file) return;
-  if (!file.name.toLowerCase().endsWith(".glb")) {
-    status.textContent = "Selecione um arquivo no formato .glb.";
-    modelFile.value = "";
-    return;
-  }
-
-  loadButton.disabled = true;
-  status.textContent = `Carregando ${file.name}…`;
-
-  try {
-    const data = await file.arrayBuffer();
-    const gltf = await new Promise((resolve, reject) => {
-      gltfLoader.parse(data, "", resolve, reject);
-    });
-    const model = normalizeModel(gltf.scene);
-    replaceModel(model, file.name);
-    status.textContent = `${file.name} carregado. Arraste para girar e use o scroll para aproximar.`;
-  } catch (error) {
-    console.error("Unable to load 3D model:", error);
-    status.textContent = `Não foi possível carregar ${file.name}. Verifique se o arquivo .glb é válido.`;
-  } finally {
-    loadButton.disabled = false;
-    modelFile.value = "";
-  }
-}
-
-loadButton.addEventListener("click", () => modelFile.click());
-modelFile.addEventListener("change", () => loadGlb(modelFile.files[0]));
+gltfLoader.load(
+  modelUrl,
+  (gltf) => {
+    try {
+      replaceModel(normalizeModel(gltf.scene), "Ciclo da Água");
+      status.textContent = "Ciclo da Água carregado. Arraste para girar e use o scroll para aproximar.";
+    } catch (error) {
+      console.error("Unable to prepare the water cycle model:", error);
+      modelName.textContent = "Terreno topográfico demonstrativo";
+      status.textContent = "Não foi possível preparar o modelo do Ciclo da Água. O terreno demonstrativo continua disponível.";
+    }
+  },
+  (progress) => {
+    if (progress.lengthComputable) {
+      const percent = Math.round((progress.loaded / progress.total) * 100);
+      status.textContent = `Carregando o modelo do Ciclo da Água… ${percent}%`;
+    }
+  },
+  (error) => {
+    console.error("Unable to load the water cycle model:", error);
+    modelName.textContent = "Terreno topográfico demonstrativo";
+    status.textContent = "Não foi possível carregar o modelo do Ciclo da Água. O terreno demonstrativo continua disponível.";
+  },
+);
 
 wireframeButton.addEventListener("click", () => {
   wireframeEnabled = !wireframeEnabled;
